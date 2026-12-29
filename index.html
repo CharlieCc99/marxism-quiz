@@ -26,10 +26,11 @@
             <h1>马克思主义基本原理 · 题库刷题</h1>
             <span class="brand-sub">PDF 原题库（绪论–第四章 · 498题 · 离线可存）</span>
           </div>
+          <span id="mobileBrandTitle" class="mobile-brand-title mobile-only">马原刷题</span>
         </div>
       </div>
 
-      <div class="topbar-center">
+      <div id="topbarSearchWrap" class="topbar-center">
         <div class="search-box">
           <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
           <input id="globalSearchInput" type="text" placeholder="搜索题干、选项、解析或题号（按 / 聚焦）..." autocomplete="off" />
@@ -39,12 +40,15 @@
       </div>
 
       <div class="topbar-right">
-        <button id="btnModeWrong" class="nav-pill nav-pill-danger" title="快速定位与重做错题">
+        <button id="btnMobileSearch" class="icon-btn mobile-only" title="搜索题目" aria-label="搜索题目">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+        <button id="btnModeWrong" class="nav-pill nav-pill-danger desktop-only-pill" title="快速定位与重做错题">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
           <span>错题本</span>
           <span id="navWrongCount" class="pill-count">0</span>
         </button>
-        <button id="btnModeExam" class="nav-pill" title="随机抽题限时模拟测试">
+        <button id="btnModeExam" class="nav-pill desktop-only-pill" title="随机抽题限时模拟测试">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
           <span>模拟测验</span>
         </button>
@@ -52,7 +56,7 @@
           <span id="syncStatusDot" class="sync-dot sync-idle"></span>
           <span id="syncStatusLabel">云同步</span>
         </button>
-        <button id="btnOpenStats" class="nav-pill" title="查看学习统计与数据导入导出">
+        <button id="btnOpenStats" class="nav-pill desktop-only-pill" title="查看学习统计与数据导入导出">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg>
           <span>统计/备份</span>
         </button>
@@ -68,6 +72,10 @@
       <!-- 左侧：章节导航栏 -->
       <aside id="sidebar" class="sidebar">
         <div class="sidebar-header">
+          <div class="sidebar-mobile-bar mobile-only-flex">
+            <strong>马原刷题导航</strong>
+            <button id="btnCloseSidebar" class="icon-btn" title="关闭目录">×</button>
+          </div>
           <div class="overall-card">
             <div class="overall-row">
               <span class="overall-label">总刷题进度</span>
@@ -80,6 +88,21 @@
               <span>正确率 <strong id="overallAccText">--</strong></span>
               <span>连对 <strong id="streakText">0</strong> 🔥</span>
             </div>
+          </div>
+          <div class="mobile-nav-grid mobile-only-grid">
+            <button id="btnSidebarWrong" class="mobile-nav-card mobile-nav-danger" type="button">
+              <span>❌ 错题本</span>
+              <strong id="sidebarWrongCount">0</strong>
+            </button>
+            <button id="btnSidebarExam" class="mobile-nav-card" type="button">
+              <span>📝 模拟测验</span>
+            </button>
+            <button id="btnSidebarStats" class="mobile-nav-card" type="button">
+              <span>📊 统计/备份</span>
+            </button>
+            <button id="btnSidebarSync" class="mobile-nav-card" type="button">
+              <span>☁️ 云同步</span>
+            </button>
           </div>
         </div>
 
@@ -398,6 +421,25 @@
           <button id="btnResetChapter" class="btn-sm btn-full btn-ghost-danger">重置本章做题记录</button>
         </div>
       </aside>
+      <!-- 手机端底部固定单手操作栏 -->
+      <nav id="mobileBottomBar" class="mobile-bottom-bar mobile-only-flex" aria-label="手机快捷操作栏">
+        <button id="btnMobPrev" class="mob-bar-btn" type="button">
+          <span class="mob-bar-icon">←</span>
+          <span>上一题</span>
+        </button>
+        <button id="btnMobSheet" class="mob-bar-btn" type="button">
+          <span class="mob-bar-icon">⊞</span>
+          <span id="mobSheetLabel">答题卡</span>
+        </button>
+        <button id="btnMobWrong" class="mob-bar-btn" type="button">
+          <span class="mob-bar-icon">✕</span>
+          <span>错题 <em id="mobWrongBadge" class="mob-badge">0</em></span>
+        </button>
+        <button id="btnMobNext" class="mob-bar-btn mob-bar-primary" type="button">
+          <span class="mob-bar-icon">→</span>
+          <span>下一题</span>
+        </button>
+      </nav>
     </div>
 
     <!-- 侧边栏遮罩（移动端） -->

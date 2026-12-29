@@ -1,7 +1,7 @@
 /* ============================================================
    Service Worker - 实现手机与电脑断网离线刷题（PWA 缓存）
    ============================================================ */
-const CACHE_NAME = "marxism-quiz-cache-v2";
+const CACHE_NAME = "marxism-quiz-cache-v3";
 const ASSETS = [
   "./",
   "./index.html",

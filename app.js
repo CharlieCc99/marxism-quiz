@@ -263,6 +263,19 @@
     pairCodeInput: $("pairCodeInput"),
     btnApplyPairCode: $("btnApplyPairCode"),
 
+    // 手机端专属控件
+    mobileBrandTitle: $("mobileBrandTitle"),
+    topbarSearchWrap: $("topbarSearchWrap"),
+    btnMobileSearch: $("btnMobileSearch"),
+    sidebarWrongCount: $("sidebarWrongCount"),
+    mobileBottomBar: $("mobileBottomBar"),
+    btnMobPrev: $("btnMobPrev"),
+    btnMobNext: $("btnMobNext"),
+    btnMobSheet: $("btnMobSheet"),
+    mobSheetLabel: $("mobSheetLabel"),
+    btnMobWrong: $("btnMobWrong"),
+    mobWrongBadge: $("mobWrongBadge"),
+
     toast: $("toast")
   };
 
@@ -364,6 +377,9 @@
 
     el.btnModeWrong.classList.toggle("active", view === "wrongBook");
     el.btnModeExam.classList.toggle("active", view === "exam");
+    el.mobileBottomBar.classList.toggle("hidden", view !== "practice");
+    if (view === "wrongBook") el.mobileBrandTitle.textContent = "错题本";
+    else if (view === "exam") el.mobileBrandTitle.textContent = "模拟测验";
 
     closeDrawers();
 
@@ -386,6 +402,8 @@
     el.overallAccText.textContent = overall.acc === null ? "--" : `${overall.acc}%`;
     el.streakText.textContent = state.streak;
     el.navWrongCount.textContent = overall.wrongBook;
+    el.sidebarWrongCount.textContent = overall.wrongBook;
+    el.mobWrongBadge.textContent = overall.wrongBook;
     el.sidebarFavCount.textContent = overall.favCount;
     el.sidebarErrataCount.textContent = overall.errataCount;
 
@@ -446,18 +464,22 @@
     // 更新标题栏
     if (customScope === "allWrong") {
       el.currentChapterTitle.textContent = "全库错题专项训练";
-      el.currentChapterMeta.textContent = `错题本共 ${pool.length} 题 · 当前筛选显示 ${filteredQuestions.length} 题`;
+      el.mobileBrandTitle.textContent = "错题专练";
+      el.currentChapterMeta.textContent = `错题本共 ${pool.length} 题 · 当前显示 ${filteredQuestions.length} 题`;
     } else if (customScope === "allFavorite") {
       el.currentChapterTitle.textContent = "我的收藏题库";
-      el.currentChapterMeta.textContent = `共收藏 ${pool.length} 题 · 当前筛选显示 ${filteredQuestions.length} 题`;
+      el.mobileBrandTitle.textContent = "我的收藏";
+      el.currentChapterMeta.textContent = `共收藏 ${pool.length} 题 · 当前显示 ${filteredQuestions.length} 题`;
     } else if (customScope === "allErrata") {
       el.currentChapterTitle.textContent = "PDF 原题库疑似错印/勘误题目合集";
+      el.mobileBrandTitle.textContent = "原卷勘误题";
       el.currentChapterMeta.textContent = `共标注 ${pool.length} 道原卷争议/错印题，复习时务必重点辨析`;
     } else {
       const ch = CHAPTER_MAP.get(currentChapterId);
       const st = getChapterStats(ch);
       el.currentChapterTitle.textContent = ch.title;
-      el.currentChapterMeta.textContent = `${ch.subtitle} · 已做 ${st.answered} 题 · 正确率 ${st.acc === null ? "--" : st.acc + "%"} · 错题 ${st.wrongBook}`;
+      el.mobileBrandTitle.textContent = ch.shortTitle;
+      el.currentChapterMeta.textContent = `已做 ${st.answered}/${st.total} · 正确率 ${st.acc === null ? "--" : st.acc + "%"} · 错题 ${st.wrongBook}`;
     }
 
     // 高亮筛选按钮
@@ -479,6 +501,7 @@
     el.wrongBookView.classList.add("hidden");
     el.examView.classList.add("hidden");
     el.sheetPanel.classList.remove("hidden");
+    el.mobileBottomBar.classList.remove("hidden");
     el.btnModeWrong.classList.remove("active");
     el.btnModeExam.classList.remove("active");
 
@@ -496,6 +519,9 @@
     if (filteredQuestions.length === 0) {
       el.questionCard.classList.add("hidden");
       el.emptyState.classList.remove("hidden");
+      el.mobSheetLabel.textContent = "答题卡";
+      el.btnMobPrev.disabled = true;
+      el.btnMobNext.disabled = true;
       if (customScope === "allWrong") {
         el.emptyStateTitle.textContent = "太棒了！当前错题本已清空";
         el.emptyStateDesc.textContent = "继续去章节刷题或进行模拟自测吧！";
@@ -621,9 +647,12 @@
       el.analysisBox.classList.add("hidden");
     }
 
-    // 上下题按钮
+    // 上下题按钮（桌面 + 手机底栏同步状态）
     el.btnPrev.disabled = currentIndex <= 0;
     el.btnNext.disabled = currentIndex >= filteredQuestions.length - 1;
+    el.btnMobPrev.disabled = currentIndex <= 0;
+    el.btnMobNext.disabled = currentIndex >= filteredQuestions.length - 1;
+    el.mobSheetLabel.textContent = `${currentIndex + 1}/${filteredQuestions.length}`;
   }
 
   // ==================== 作答与判分 ====================
@@ -1175,6 +1204,7 @@
   function closeDrawers() {
     el.sidebar.classList.remove("open");
     el.sheetPanel.classList.remove("open");
+    el.topbarSearchWrap.classList.remove("mobile-search-open");
     el.backdrop.classList.add("hidden");
   }
 
@@ -1504,7 +1534,60 @@
       if (!item) return;
       locateQuestionById(item.dataset.searchQid, true);
       el.searchDropdown.classList.add("hidden");
+      el.topbarSearchWrap.classList.remove("mobile-search-open");
     });
+
+    // 手机端搜索展开按钮
+    el.btnMobileSearch.addEventListener("click", () => {
+      const willOpen = !el.topbarSearchWrap.classList.contains("mobile-search-open");
+      closeDrawers();
+      if (willOpen) {
+        el.topbarSearchWrap.classList.add("mobile-search-open");
+        el.globalSearchInput.focus();
+      }
+    });
+
+    // 手机端侧边栏关闭与快捷功能入口
+    $("btnCloseSidebar").addEventListener("click", closeDrawers);
+    $("btnSidebarWrong").addEventListener("click", () => switchView("wrongBook"));
+    $("btnSidebarExam").addEventListener("click", () => switchView("exam"));
+    $("btnSidebarStats").addEventListener("click", () => { closeDrawers(); openStatsModal(); });
+    $("btnSidebarSync").addEventListener("click", () => { closeDrawers(); openSyncModal(); });
+
+    // 手机端底部操作栏
+    el.btnMobPrev.addEventListener("click", () => el.btnPrev.click());
+    el.btnMobNext.addEventListener("click", () => el.btnNext.click());
+    el.btnMobWrong.addEventListener("click", () => switchView("wrongBook"));
+    el.btnMobSheet.addEventListener("click", () => {
+      el.sheetPanel.classList.toggle("open");
+      el.backdrop.classList.toggle("hidden", !el.sheetPanel.classList.contains("open"));
+    });
+
+    // 手机端左右滑动切题手势
+    let touchStartX = 0, touchStartY = 0;
+    el.questionCard.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    el.questionCard.addEventListener("touchend", (e) => {
+      if (e.changedTouches.length !== 1) return;
+      const tag = e.target?.tagName;
+      if (tag === "TEXTAREA" || tag === "INPUT") return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+        if (dx < 0 && currentIndex < filteredQuestions.length - 1) {
+          currentIndex++;
+          renderCurrentQuestion();
+          renderSheet();
+        } else if (dx > 0 && currentIndex > 0) {
+          currentIndex--;
+          renderCurrentQuestion();
+          renderSheet();
+        }
+      }
+    }, { passive: true });
 
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".search-box")) {
