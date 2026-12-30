@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#a62626" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="马原主观题" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <title>马原主观题手机背诵 · 真题卷 & 模拟卷</title>
+  <link rel="stylesheet" href="subjective.css" />
+</head>
+<body>
+  <div class="sub-app">
+    <!-- 顶部极简单行栏 -->
+    <header class="sub-topbar">
+      <div class="sub-topbar-left">
+        <a href="index.html" class="back-link" title="返回选择题刷题">← 选择题</a>
+        <h1 class="sub-title">主观题背诵</h1>
+      </div>
+      <div class="sub-topbar-right">
+        <span id="masterySummary" class="mastery-pill">已熟 0/28</span>
+        <button id="btnSubTheme" class="icon-btn" title="切换深浅色主题" aria-label="切换主题">
+          <svg id="subIconSun" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="subIconMoon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 检索与筛选控制台 -->
+    <section class="control-panel">
+      <!-- 进度条 + 搜索框 -->
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progressDetail">绪论–第四章第二节 · 真题 9 题 + 模拟 19 题</span>
+          <strong id="progressPercent">0%</strong>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="subSearchInput" type="text" placeholder="检索题干、考点、原理或材料关键词..." autocomplete="off" />
+        <button id="btnSubClearSearch" class="clear-btn hidden" type="button">×</button>
+      </div>
+
+      <!-- 1. 来源筛选（真题卷 vs 模拟卷） -->
+      <div class="filter-group">
+        <span class="filter-label">来源</span>
+        <div id="sourceChips" class="chip-scroll">
+          <button class="chip active" data-source="all" type="button">全部</button>
+          <button class="chip chip-real" data-source="real" type="button">🏆 真题卷 (重大A卷)</button>
+          <button class="chip chip-mock" data-source="mock" type="button">🎯 模拟卷 (重点押题)</button>
+        </div>
+      </div>
+
+      <!-- 2. 知识板块筛选 -->
+      <div class="filter-group">
+        <span class="filter-label">板块</span>
+        <div id="sectionChips" class="chip-scroll"></div>
+      </div>
+
+      <!-- 3. 主观题型筛选 -->
+      <div class="filter-group">
+        <span class="filter-label">题型</span>
+        <div id="typeChips" class="chip-scroll"></div>
+      </div>
+
+      <!-- 4. 背诵模式 + 掌握度筛选 -->
+      <div class="mode-bar">
+        <div class="segmented" role="group" aria-label="背诵模式">
+          <button class="seg-btn active" data-rmode="cloze" type="button">关键词挖空</button>
+          <button class="seg-btn" data-rmode="mask" type="button">全遮罩自测</button>
+          <button class="seg-btn" data-rmode="full" type="button">全文速览</button>
+        </div>
+        <select id="masteryFilter" class="mini-select" aria-label="按掌握度筛选">
+          <option value="all">全部进度</option>
+          <option value="unmastered">未背 + 模糊</option>
+          <option value="none">仅未背</option>
+          <option value="fuzzy">仅模糊</option>
+          <option value="mastered">已背熟</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- 题目列表主容器 -->
+    <main class="sub-main">
+      <div class="result-bar">
+        <span id="matchCountText">共显示 28 题</span>
+        <span id="clozeTipText" class="cloze-tip">点按高亮遮罩块可逐个核对采分词</span>
+      </div>
+      <div id="cardList" class="card-list"></div>
+    </main>
+
+    <!-- 底部悬浮工具栏 -->
+    <nav class="sub-bottom-bar" aria-label="背诵快捷工具">
+      <button id="btnToggleAllCards" class="bot-btn" type="button">👁 全部翻开/收起</button>
+      <button id="btnRandomQuiz" class="bot-btn bot-btn-primary" type="button">🎲 随机抽1题自测</button>
+      <button id="btnScrollTop" class="bot-btn bot-btn-sm" type="button">↑ 顶部</button>
+    </nav>
+
+    <!-- 随机抽题自测弹窗 -->
+    <div id="randomModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <strong>🎲 随机抽背自测</strong>
+          <div class="modal-head-actions">
+            <button id="btnAnotherRandom" class="mini-btn" type="button">换一题</button>
+            <button id="btnCloseRandom" class="icon-btn" type="button">×</button>
+          </div>
+        </div>
+        <div id="randomModalBody" class="modal-body"></div>
+      </div>
+    </div>
+
+    <div id="subToast" class="toast hidden"></div>
+  </div>
+
+  <script src="data/subjective.js"></script>
+  <script src="subjective.js"></script>
+</body>
+</html>

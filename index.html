@@ -48,6 +48,10 @@
           <span>错题本</span>
           <span id="navWrongCount" class="pill-count">0</span>
         </button>
+        <a href="subjective.html" class="nav-pill nav-pill-sub desktop-only-pill" title="进入手机主观题背诵（真题卷+模拟卷）">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+          <span>主观题背诵</span>
+        </a>
         <button id="btnModeExam" class="nav-pill desktop-only-pill" title="随机抽题限时模拟测试">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
           <span>模拟测验</span>
@@ -90,6 +94,10 @@
             </div>
           </div>
           <div class="mobile-nav-grid mobile-only-grid">
+            <a href="subjective.html" class="mobile-nav-card mobile-nav-sub" style="grid-column: 1 / -1; text-decoration:none;">
+              <span>📖 主观题手机背诵（真题+模拟）</span>
+              <strong>28题 →</strong>
+            </a>
             <button id="btnSidebarWrong" class="mobile-nav-card mobile-nav-danger" type="button">
               <span>❌ 错题本</span>
               <strong id="sidebarWrongCount">0</strong>
@@ -111,6 +119,10 @@
 
         <div class="sidebar-footer">
           <div class="quick-links">
+            <a href="subjective.html" class="quick-link-btn" style="text-decoration:none;color:var(--primary);border-color:var(--primary-border);background:var(--primary-soft);">
+              <span>📖 主观题背诵（真题+模拟）</span>
+              <span class="badge-warn">28题</span>
+            </a>
             <button id="btnQuickFav" class="quick-link-btn">
               <span>⭐ 收藏夹</span>
               <span id="sidebarFavCount" class="badge-muted">0</span>

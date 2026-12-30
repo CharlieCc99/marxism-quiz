@@ -333,6 +333,22 @@ button {
   color: #fff;
 }
 
+.nav-pill-sub {
+  text-decoration: none;
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.nav-pill-sub:hover {
+  background: var(--primary);
+  color: #fff;
+}
+.mobile-nav-sub {
+  border-color: var(--primary-border) !important;
+  background: var(--primary-soft) !important;
+  color: var(--primary) !important;
+}
+
 .sync-dot {
   width: 8px;
   height: 8px;
