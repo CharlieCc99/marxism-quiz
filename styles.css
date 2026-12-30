@@ -348,6 +348,43 @@ button {
   background: var(--primary-soft) !important;
   color: var(--primary) !important;
 }
+.nav-pill-notes {
+  text-decoration: none;
+  border-color: rgba(29, 107, 82, 0.38);
+  background: rgba(29, 107, 82, 0.1);
+  color: #1d6b52;
+}
+[data-theme="dark"] .nav-pill-notes {
+  border-color: rgba(72, 184, 146, 0.45);
+  background: rgba(72, 184, 146, 0.16);
+  color: #48b892;
+}
+.nav-pill-notes:hover {
+  background: #1d6b52;
+  color: #fff;
+}
+.mobile-nav-notes, .quick-link-notes {
+  border-color: rgba(29, 107, 82, 0.38) !important;
+  background: rgba(29, 107, 82, 0.1) !important;
+  color: #1d6b52 !important;
+}
+[data-theme="dark"] .mobile-nav-notes,
+[data-theme="dark"] .quick-link-notes {
+  border-color: rgba(72, 184, 146, 0.45) !important;
+  background: rgba(72, 184, 146, 0.16) !important;
+  color: #48b892 !important;
+}
+.badge-notes {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: rgba(29, 107, 82, 0.16);
+  color: #1d6b52;
+  font-weight: 600;
+}
+[data-theme="dark"] .badge-notes {
+  color: #48b892;
+}
 
 .sync-dot {
   width: 8px;

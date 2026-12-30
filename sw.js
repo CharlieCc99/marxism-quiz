@@ -3,7 +3,7 @@
    - 核心页面/脚本采用 Network-First：有网刷新立刻拿新版，断网秒切离线缓存
    - 图标等静态资源采用 Cache-First
    ============================================================ */
-const CACHE_NAME = "marxism-quiz-cache-v5";
+const CACHE_NAME = "marxism-quiz-cache-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -13,6 +13,10 @@ const ASSETS = [
   "./subjective.css",
   "./subjective.js",
   "./data/subjective.js",
+  "./notes.html",
+  "./notes.css",
+  "./notes.js",
+  "./data/notes.js",
   "./manifest.webmanifest",
   "./icons/icon-180.png",
   "./icons/icon-192.png",
