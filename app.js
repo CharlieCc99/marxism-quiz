@@ -32,6 +32,8 @@
       favTimes: {},       // qid -> ms (用于跨端同步收藏/取消收藏)
       notes: {},          // qid -> string
       noteTimes: {},      // qid -> ms (用于跨端同步笔记增删改)
+      subjectiveMastery: {}, // subQid -> "fuzzy" | "mastered"
+      subjectiveTimes: {},   // subQid -> ms
       streak: 0,
       bestStreak: 0,
       streakUpdatedAt: 0,
@@ -58,6 +60,8 @@
       favTimes: parsed.favTimes || {},
       notes: parsed.notes || {},
       noteTimes: parsed.noteTimes || {},
+      subjectiveMastery: parsed.subjectiveMastery || {},
+      subjectiveTimes: parsed.subjectiveTimes || {},
       settings: { ...def.settings, ...(parsed.settings || {}) },
       lastView: { ...def.lastView, ...(parsed.lastView || {}) }
     };
@@ -1978,6 +1982,20 @@
       if (maxT > 1) merged.noteTimes[qid] = maxT;
     });
 
+    // 4.5 逐题合并主观题背诵掌握度（subjectiveMastery）
+    const allSubIds = new Set([
+      ...Object.keys(local.subjectiveMastery || {}), ...Object.keys(remote.subjectiveMastery || {}),
+      ...Object.keys(local.subjectiveTimes || {}), ...Object.keys(remote.subjectiveTimes || {})
+    ]);
+    allSubIds.forEach((qid) => {
+      const ta = (local.subjectiveTimes && local.subjectiveTimes[qid]) || (local.subjectiveMastery?.[qid] ? 1 : 0);
+      const tb = (remote.subjectiveTimes && remote.subjectiveTimes[qid]) || (remote.subjectiveMastery?.[qid] ? 1 : 0);
+      const val = ta >= tb ? (local.subjectiveMastery?.[qid] || "") : (remote.subjectiveMastery?.[qid] || "");
+      if (val) merged.subjectiveMastery[qid] = val;
+      const maxT = Math.max(ta, tb);
+      if (maxT > 1) merged.subjectiveTimes[qid] = maxT;
+    });
+
     // 5. 连对统计与上次停留位置
     merged.bestStreak = Math.max(local.bestStreak || 0, remote.bestStreak || 0);
     if ((local.streakUpdatedAt || 0) >= (remote.streakUpdatedAt || 0)) {
@@ -2007,6 +2025,8 @@
         favTimes: st.favTimes,
         notes: st.notes,
         noteTimes: st.noteTimes,
+        subjectiveMastery: st.subjectiveMastery || {},
+        subjectiveTimes: st.subjectiveTimes || {},
         streak: st.streak,
         bestStreak: st.bestStreak,
         streakUpdatedAt: st.streakUpdatedAt,

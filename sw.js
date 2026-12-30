@@ -1,7 +1,9 @@
 /* ============================================================
-   Service Worker - 实现手机与电脑断网离线刷题（PWA 缓存）
+   Service Worker v5
+   - 核心页面/脚本采用 Network-First：有网刷新立刻拿新版，断网秒切离线缓存
+   - 图标等静态资源采用 Cache-First
    ============================================================ */
-const CACHE_NAME = "marxism-quiz-cache-v4";
+const CACHE_NAME = "marxism-quiz-cache-v5";
 const ASSETS = [
   "./",
   "./index.html",
@@ -26,15 +28,17 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(ASSETS))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -43,23 +47,33 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  // GitHub API 与跨域请求始终走网络，不拦截缓存
+  // 跨域请求（如 api.github.com）始终直连网络，不缓存
   if (url.origin !== self.location.origin) return;
 
-  // Stale-While-Revalidate：优先秒开本地缓存，有网时后台静默更新
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-          }
-          return res;
-        })
-        .catch(() => cached);
+  // 图片图标优先缓存
+  if (url.pathname.endsWith(".png") || url.pathname.endsWith(".svg")) {
+    event.respondWith(
+      caches.match(req).then((cached) => cached || fetch(req).then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, clone));
+        }
+        return res;
+      }))
+    );
+    return;
+  }
 
-      return cached || fetchPromise;
-    })
+  // HTML / CSS / JS 采用 Network-First：联网立刻拿到最新版，断网自动回退缓存
+  event.respondWith(
+    fetch(req, { cache: "no-cache" })
+      .then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });

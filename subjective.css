@@ -148,6 +148,32 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   border-radius: 99px;
 }
 
+.sync-mini-pill {
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.sync-idle { background: var(--text-muted); }
+.sync-ok { background: var(--ok); }
+.sync-pending { background: var(--warn); }
+.sync-err { background: var(--err); }
+.sync-busy { background: var(--accent); }
+
 .icon-btn {
   width: 34px;
   height: 34px;
